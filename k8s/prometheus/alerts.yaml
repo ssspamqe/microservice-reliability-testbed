@@ -1,0 +1,20 @@
+groups:
+  - name: order-pilots
+    rules:
+      - alert: InventoryHeapPressure
+        expr: sum(jvm_memory_used_bytes{service="inventory-service",area="heap"}) > 200 * 1024 * 1024
+        for: 10s
+        annotations:
+          summary: Inventory heap use exceeds 200 MiB
+      - alert: OrderServerErrors
+        expr: sum(increase(http_server_requests_seconds_count{service="order-service",uri="/orders",status=~"5.."}[30s])) > 0
+        for: 5s
+        annotations:
+          summary: Orders are returning server errors
+      - alert: SlowSuccessfulOrders
+        expr: |
+          sum(increase(http_server_requests_seconds_sum{service="order-service",uri="/orders",status="201"}[20s]))
+          / sum(increase(http_server_requests_seconds_count{service="order-service",uri="/orders",status="201"}[20s])) > 0.3
+        for: 5s
+        annotations:
+          summary: Mean successful order duration exceeds 300 ms

@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!.dockerignore
+!build/
+!build/libs/
+!build/libs/app.jar
+!build/telemetry/
+!build/telemetry/opentelemetry-javaagent.jar

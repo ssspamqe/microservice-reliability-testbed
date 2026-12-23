@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: testbed
+resources:
+  - namespace.yaml
+  - order-service/deployment.yaml
+  - order-service/service.yaml
+  - inventory-service/deployment.yaml
+  - inventory-service/service.yaml
+  - payment-service/deployment.yaml
+  - payment-service/service.yaml
+  - postgres/secret.yaml
+  - postgres/pvc.yaml
+  - postgres/deployment.yaml
+  - postgres/service.yaml
+  - opensearch/pvc.yaml
+  - opensearch/deployment.yaml
+  - opensearch/service.yaml
+  - jaeger/deployment.yaml
+  - jaeger/service.yaml
+  - otel-collector/deployment.yaml
+  - otel-collector/service.yaml
+  - prometheus/pvc.yaml
+  - prometheus/deployment.yaml
+  - prometheus/service.yaml
+  - grafana/deployment.yaml
+  - grafana/service.yaml
+  - opensearch-dashboards/deployment.yaml
+  - opensearch-dashboards/service.yaml
+configMapGenerator:
+  - name: telemetry-env
+    literals:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_LOGS_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=none
+      - OTEL_INSTRUMENTATION_LOGBACK_APPENDER_ENABLED=true
+  - name: collector-config
+    files:
+      - otel-collector/collector.yaml
+  - name: prometheus-config
+    files:
+      - prometheus/prometheus.yaml
+      - prometheus/alerts.yaml
+  - name: grafana-datasources
+    files:
+      - grafana/datasource.yaml
+  - name: grafana-providers
+    files:
+      - grafana/dashboard-provider.yaml
+  - name: grafana-dashboards
+    files:
+      - grafana/dashboards/order-flow.json
+      - grafana/dashboards/service-availability.json
+      - grafana/dashboards/service-resources.json
